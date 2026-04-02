@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -430,7 +430,7 @@ export default function DebuggerArgumentComponent({ debuggerInfo, restartDebug, 
       .catch(() => {
         pgAdmin.Browser.notifier.alert(
           gettext('Debugger Error'),
-          gettext('Unable to fetch the arguments from server')
+          gettext('Unable to fetch the arguments from the server.')
         );
       });
   }

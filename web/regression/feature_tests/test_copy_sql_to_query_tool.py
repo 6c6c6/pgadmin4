@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -105,10 +105,10 @@ class CopySQLFeatureTest(BaseFeatureTest):
         self.page.click_tab("Preferences")
 
         # Wait till the preference dialogue box is displayed by checking the
-        # visibility of Show System Object label
+        # visibility of the preference tree
         wait.until(EC.presence_of_element_located(
             (By.XPATH,
-             PreferencesLocaltors.show_system_objects_pref_label_xpath))
+             PreferencesLocaltors.tree_container_xpath))
         )
 
         option_node = self.page.find_by_xpath(

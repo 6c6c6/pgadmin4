@@ -4,7 +4,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -23,7 +23,7 @@ ALLOWED_FILE_EXTENSIONS = (
     "LICENSE", "Dockerfile", "Makefile", ".ts", ".tsx"
 )
 
-EXCLUDE_DIR = ("node_modules")
+EXCLUDE_DIR = ("node_modules",)
 
 
 # Filter the files by its extension

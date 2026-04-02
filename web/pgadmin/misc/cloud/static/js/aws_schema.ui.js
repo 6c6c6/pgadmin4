@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -101,7 +101,7 @@ class CloudDBCredSchema extends BaseUISchema {
       }, {
         id: 'session_token', label: gettext('AWS session token'), type: 'multiline',
         mode: ['create'], noEmpty: false,
-        helpMessage: gettext('Temporary AWS session required session token.')
+        helpMessage: gettext('Session token required for temporary AWS sessions.')
       }
     ];
   }

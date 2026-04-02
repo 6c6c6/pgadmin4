@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -10,6 +10,12 @@ import gettext from 'sources/gettext';
 import BaseUISchema from 'sources/SchemaView/base_schema.ui';
 import { isEmptyString } from 'sources/validators';
 import _ from 'lodash';
+
+function getDefaultStreaming(version) {
+  if (version >= 180000) return 'parallel';
+  if (version >= 160000) return 'off';
+  return false;
+}
 
 export default class SubscriptionSchema extends BaseUISchema{
   constructor(fieldOptions={}, node_info={}, initValues={}) {
@@ -26,7 +32,7 @@ export default class SubscriptionSchema extends BaseUISchema{
       binary:false,
       two_phase:false,
       disable_on_error:false,
-      streaming: (node_info?.node_info?.version >= 180000) ? 'parallel' : false,
+      streaming: getDefaultStreaming(node_info?.node_info?.version),
       password_required:true,
       run_as_owner:false,
       origin:'any',
@@ -179,7 +185,7 @@ export default class SubscriptionSchema extends BaseUISchema{
       id: 'pub', label: gettext('Publication'),
       group: gettext('Connection'), mode: ['create', 'edit'],
       deps: ['all_table', 'host', 'port', 'username', 'db', 'password'], disabled: obj.isAllConnectionDataEnter,
-      helpMessage: gettext('Click the refresh button to get the publications'),
+      helpMessage: gettext('Click the refresh button to get the publications.'),
       helpMessageMode: ['edit', 'create'],
       type: (state)=>{
         return {
@@ -310,7 +316,7 @@ export default class SubscriptionSchema extends BaseUISchema{
       group: gettext('With'),
       disabled: obj.isSameDB,
       readonly: obj.isConnect, deps :['connect', 'host', 'port'],
-      helpMessage: gettext('Specifies whether the command should create the replication slot on the publisher.This field will be disabled and set to false if subscription connects to same database.Otherwise, the CREATE SUBSCRIPTION call will hang.'),
+      helpMessage: gettext('Specifies whether the command should create the replication slot on the publisher. This field will be disabled and set to false if the subscription connects to the same database. Otherwise, the CREATE SUBSCRIPTION call will hang.'),
       helpMessageMode: ['edit', 'create'],
       depChange: (state) => {
         // Set create_slot to false if same DB, else true
@@ -326,7 +332,7 @@ export default class SubscriptionSchema extends BaseUISchema{
       type: 'switch', mode: ['create','edit', 'properties'],
       group: gettext('With'),
       readonly: obj.isConnect, deps :['connect'],
-      helpMessage: gettext('Specifies whether the subscription should be actively replicating, or whether it should be just setup but not started yet.'),
+      helpMessage: gettext('Specifies whether the subscription should be actively replicating, or whether it should be just set up but not started yet.'),
       helpMessageMode: ['edit', 'create'],
     },
     {
@@ -386,24 +392,19 @@ export default class SubscriptionSchema extends BaseUISchema{
       cell: 'text',
       group: gettext('With'), mode: ['create', 'edit', 'properties'],
       type: ()=>{
-        let options = [
-          {
-            'label': gettext('On'),
-            value: true,
-          },
-          {
-            'label': gettext('Off'),
-            value: false,
-          }
-        ];
-
+        let options;
         if (obj.version >= 160000) {
-          options.push({
-            'label': gettext('Parallel'),
-            value: 'parallel',
-          });
+          options = [
+            { label: gettext('On'), value: 'on' },
+            { label: gettext('Off'), value: 'off' },
+            { label: gettext('Parallel'), value: 'parallel' },
+          ];
+        } else {
+          options = [
+            { label: gettext('On'), value: true },
+            { label: gettext('Off'), value: false },
+          ];
         }
-
         return {
           type: 'toggle',
           options: options,
@@ -482,7 +483,7 @@ export default class SubscriptionSchema extends BaseUISchema{
       type: 'switch', mode: ['create', 'edit', 'properties'],
       group: gettext('With'),
       min_version: 170000,
-      helpMessage: gettext('Specifies whether the replication slots associated with the subscription are enabled to be synced to the standbys so that logical replication can be resumed from the new primary after failover'),
+      helpMessage: gettext('Specifies whether the replication slots associated with the subscription are enabled to be synced to the standbys so that logical replication can be resumed from the new primary after failover.'),
       helpMessageMode: ['edit', 'create'],
     },
     ];
@@ -490,7 +491,7 @@ export default class SubscriptionSchema extends BaseUISchema{
 
   validate(state, setError) {
     let errmsg = null;
-    errmsg = gettext('Either Host name, Address must be specified.');
+    errmsg = gettext('Either Host name or Address must be specified.');
     if(isEmptyString(state.host)) {
       setError('host', errmsg);
       return true;

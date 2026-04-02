@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -32,6 +32,7 @@ PREF_LABEL_REFRESH_RATES = gettext('Refresh rates')
 PREF_LABEL_GRAPH_VISUALISER = gettext('Graph Visualiser')
 PREF_LABEL_USER_INTERFACE = gettext('User Interface')
 PREF_LABEL_FILE_DOWNLOADS = gettext('File Downloads')
+PREF_LABEL_AI = gettext('AI')
 
 PGADMIN_STRING_SEPARATOR = '_$PGADMIN$_'
 PGADMIN_NODE = 'pgadmin.node.%s'
@@ -177,3 +178,4 @@ DATA_TYPE_WITH_LENGTH = [1560, 'bit', 1561, 'bit[]',
 
 RESTRICTION_TYPE_DATABASES = 'databases'
 RESTRICTION_TYPE_SQL = 'sql'
+RESTRICT_COMMAND = '\\restrict'

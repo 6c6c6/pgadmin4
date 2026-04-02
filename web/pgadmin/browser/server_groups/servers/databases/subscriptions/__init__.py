@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -184,8 +184,8 @@ class SubscriptionView(PGChildNodeView, SchemaDiffObjectCompare):
     # This mapping will be used PostgresSQL 16 above
     streaming_mapping = {
         'p': 'parallel',
-        't': True,
-        'f': False
+        't': 'on',
+        'f': 'off'
     }
     two_phase_mapping = {
         'p': True,

@@ -2,13 +2,13 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 /* Common form components used in pgAdmin */
 
-import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { styled } from '@mui/material/styles';
 import {
   Box, FormControl, OutlinedInput, FormHelperText, ToggleButton, ToggleButtonGroup,
@@ -354,8 +354,7 @@ FormInputDateTimePicker.propTypes = {
 };
 
 /* Use forwardRef to pass ref prop to OutlinedInput */
-export const InputText = forwardRef(({
-  cid, helpid, readonly, disabled, value, onChange, controlProps, type, size, inputStyle, ...props }, ref) => {
+export function InputText({ref, cid, helpid, readonly, disabled, value, onChange, controlProps, type, size, inputStyle, ...props }) {
 
   const maxlength = typeof(controlProps?.maxLength) != 'undefined' ? controlProps.maxLength : 255;
   const patterns = {
@@ -390,7 +389,6 @@ export const InputText = forwardRef(({
     onChange?.(changeVal);
   };
 
-
   const filteredProps = _.pickBy(props, (_v, key)=>(
     /* When used in ButtonGroup, following props should be skipped */
     (!['color', 'disableElevation', 'disableFocusRipple', 'disableRipple'].includes(key))
@@ -422,12 +420,18 @@ export const InputText = forwardRef(({
       {
         ...(controlProps?.onKeyDown && { onKeyDown: controlProps.onKeyDown })
       }
+      {
+        ...(controlProps?.onFocus && { onFocus: controlProps.onFocus })
+      }
+      {
+        ...(controlProps?.onBlur && { onBlur: controlProps.onBlur })
+      }
       {...controlProps}
       {...filteredProps}
       {...(['numeric', 'int'].indexOf(type) > -1 ? { type: 'tel' } : { type: type })}
     />
   );
-});
+};
 InputText.displayName = 'InputText';
 InputText.propTypes = {
   cid: PropTypes.string,
@@ -657,14 +661,14 @@ InputRadio.propTypes = {
   labelPlacement: PropTypes.string
 };
 
-export const ToggleCheckButton = forwardRef(({ value, selected, label, ...props }, ref) => {
+export function ToggleCheckButton({ref, value, selected, label, ...props}) {
   return (
     <ToggleButton ref={ref} value={value} component={selected ? PrimaryButton : DefaultButton}
       aria-label={label} {...props}>
       <CheckRoundedIcon style={{ visibility: selected ? 'visible' : 'hidden', fontSize: '1.2rem' }} />&nbsp;{label}
     </ToggleButton>
   );
-});
+};
 ToggleCheckButton.displayName = 'ToggleCheckButton';
 ToggleCheckButton.propTypes = {
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.bool]),
@@ -673,7 +677,7 @@ ToggleCheckButton.propTypes = {
   label: PropTypes.string,
 };
 
-export const InputToggle = forwardRef(({ cid, value, onChange, options, disabled, readonly, helpid, ...props }, ref) => {
+export function InputToggle({ ref, cid, value, onChange, options, disabled, readonly, helpid, ...props }) {
   return (
     <>
       <ToggleButtonGroup
@@ -696,7 +700,7 @@ export const InputToggle = forwardRef(({ cid, value, onChange, options, disabled
       {helpid && <input style={{display: 'none'}} defaultValue={options?.find((o)=>o.value==value)?.label} id={cid} aria-describedby={helpid} />}
     </>
   );
-});
+};
 InputToggle.displayName = 'InputToggle';
 InputToggle.propTypes = {
   cid: PropTypes.string,
@@ -917,9 +921,10 @@ InputSelectNonSearch.propTypes = {
   })),
 };
 
-export const InputSelect = forwardRef(({
-  cid, helpid, onChange, options, readonly = false, value, controlProps = {}, optionsLoaded, optionsReloadBasis, disabled, onError, ...props }, ref) => {
+export function InputSelect({ref, cid, helpid, onChange, options, readonly = false, value, controlProps = {}, optionsLoaded, optionsReloadBasis, disabled, onError, ...props}) {
   const [[finalOptions, isLoading], setFinalOptions] = useState([[], true]);
+  // Force options to reload on component remount (each mount gets a new ID)
+  const [mountId] = useState(() => Math.random());
   const theme = useTheme();
 
   useWindowSize();
@@ -956,12 +961,12 @@ export const InputSelect = forwardRef(({
         }
       })
       .catch((err)=>{
-        let error_msg = err.response.data.errormsg;
+        let error_msg = err?.response?.data?.errormsg || err?.message || 'Unknown error';
         onError?.(error_msg);
         setFinalOptions([[], false]);
       });
     return () => umounted = true;
-  }, [optionsReloadBasis]);
+  }, [optionsReloadBasis, mountId]);
 
   /* Apply filter if any */
   const filteredOptions = (controlProps.filter?.(finalOptions)) || finalOptions;
@@ -981,7 +986,7 @@ export const InputSelect = forwardRef(({
   const onChangeOption = useCallback((selectVal) => {
     if (_.isArray(selectVal)) {
       // Check if select all option is selected
-      if (!_.isUndefined(selectVal.find(x => x.label === '<Select All>'))) {
+      if (!_.isUndefined(selectVal.find(x => x.label === gettext('<Select All>')))) {
         selectVal = filteredOptions;
       }
       /* If multi select options need to be in some format by UI, use formatter */
@@ -1012,7 +1017,7 @@ export const InputSelect = forwardRef(({
     value: realValue,
     menuPortalTarget: document.body,
     styles: styles,
-    inputId: cid,
+    inputId: `${cid}-autocomplete`,
     placeholder: (readonly || disabled) ? '' : controlProps.placeholder || gettext('Select an item...'),
     maxLength: controlProps.maxLength,
     ...otherProps,
@@ -1045,7 +1050,7 @@ export const InputSelect = forwardRef(({
       </>
     );
   }
-});
+};
 InputSelect.displayName = 'InputSelect';
 InputSelect.propTypes = {
   cid: PropTypes.string,
@@ -1287,7 +1292,6 @@ const StyledNotifierMessageBox = styled(Box)(({theme}) => ({
     backgroundColor: theme.palette.warning.light,
     '& .FormFooter-iconWarning': {
       color: theme.palette.warning.main,
-      marginBottom: theme.spacing(8),
     },
   },
   '& .FormFooter-message': {

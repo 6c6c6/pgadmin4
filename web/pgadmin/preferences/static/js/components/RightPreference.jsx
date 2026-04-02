@@ -2,13 +2,13 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
 import gettext from 'sources/gettext';
-import React, { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { Box, Link } from '@mui/material';
 import PropTypes from 'prop-types';
 import SchemaView from '../../../../static/js/SchemaView';
@@ -46,7 +46,7 @@ export default function RightPreference({ schema, filteredItemIds, selectedItem,
     return (
       <Box className='PreferencesComponent-preferencesContainer'>
         <Box className='PreferencesComponent-noSelection'>
-          <Box>{gettext('Navigate to any below item to view or edit its preferences.')}</Box>
+          <Box>{gettext('Select an item below to view or edit its preferences.')}</Box>
           {selectedItem.children.map((child) => (
             <Box key={child.id}>
               <Link component='button' onClick={()=>setSelectedItem(child)} underline="hover">{child.name}</Link>

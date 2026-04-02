@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -178,7 +178,7 @@ def create_maintenance_job(sid, did):
     if server is None:
         return make_json_response(
             success=0,
-            errormsg=_("Could not find the given server")
+            errormsg=_("Could not find the specified server.")
         )
 
     # To fetch MetaData for the server

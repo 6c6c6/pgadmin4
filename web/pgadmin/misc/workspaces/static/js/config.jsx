@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -10,7 +10,6 @@
 import gettext from 'sources/gettext';
 import { BROWSER_PANELS, WORKSPACES } from '../../../../browser/static/js/constants';
 import WorkspaceWelcomePage from './WorkspaceWelcomePage';
-import React from 'react';
 import { LayoutDocker } from '../../../../static/js/helpers/Layout';
 
 const welcomeQueryToolPanelData = [{

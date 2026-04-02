@@ -2,20 +2,23 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 import { Box, Tab, Tabs } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import _ from 'lodash';
 import Graphical from './Graphical';
 import TabPanel from '../components/TabPanel';
 import gettext  from 'sources/gettext';
+import url_for from 'sources/url_for';
+import getApiInstance from '../api_instance';
 import ImageMapper from './ImageMapper';
 import Analysis from './Analysis';
 import ExplainStatistics from './ExplainStatistics';
+import AIInsights from './AIInsights';
 import PropTypes from 'prop-types';
 import EmptyPanelMessage from '../components/EmptyPanelMessage';
 
@@ -350,6 +353,46 @@ function parsePlan(data, ctx) {
     }
   }
 
+  const citusDistributedQuery = data['Distributed Query'];
+  if (citusDistributedQuery) {
+    // This is a Citus Distributed Query plan.
+    // It contains a 'Job' with one or more 'Tasks' in it.
+    // We'll convert those Tasks into sub-Plans of this main plan and process it
+    // with the regular Plan layout code.
+    delete data['Distributed Query'];
+
+    // Convert the Job into a 'Citus Job' sub-plan.
+    // That allows us to show details of the Task count etc.
+    const citusJob = citusDistributedQuery['Job'];
+    const jobPlan = {
+      'Node Type': 'Citus Job',
+      ...citusJob
+    };
+    data['Plans'] = [jobPlan];
+
+    // Convert each of the Tasks into 'Citus Task' sub-plans of the Job plan.
+    const citusTasks = jobPlan['Tasks'];
+    if (citusTasks) {
+      delete jobPlan['Tasks'];
+
+      const citusTaskPlans = citusTasks.map(citusJobTask => {
+        const taskPlan = {
+          'Node Type': 'Citus Task',
+          ...citusJobTask
+        };
+
+        // A Citus Task contains a 'Remote Plan' which is the actual plan
+        // executed on the worker nodes. It's actually an array of arrays.
+        const remotePlan = taskPlan['Remote Plan'];
+        delete taskPlan['Remote Plan'];
+        // A Remote Plan is an array of arrays of Plans.
+        taskPlan['Plans'] = remotePlan.flatMap(arr => arr.map(planLevel1Entry => planLevel1Entry['Plan']));
+        return taskPlan;
+      });
+      jobPlan['Plans'] = citusTaskPlans;
+    }
+  }
+
   // Start calculating xpos, ypos, width and height for child plans if any
   if ('Plans' in data) {
     data['width'] += offsetX;
@@ -465,11 +508,31 @@ function parsePlanData(data, ctx) {
   return retPlan;
 }
 
-export default function Explain({plans=[],
-  emptyMessage=gettext('Use Explain/Explain analyze button to generate the plan for a query. Alternatively, you can also execute "EXPLAIN (FORMAT JSON) [QUERY]".')
+export default function Explain({
+  plans=[],
+  emptyMessage=gettext('Use the Explain/Explain Analyze button to generate the plan for a query. Alternatively, you can also execute "EXPLAIN (FORMAT JSON) [QUERY]".'),
+  llmEnabled: llmEnabledProp=false,
+  sql='',
+  transId=null,
+  onInsertSQL=null,
 }) {
 
-  const [tabValue, setTabValue] = React.useState(0);
+  const [tabValue, setTabValue] = useState(0);
+  const [llmEnabled, setLlmEnabled] = useState(llmEnabledProp);
+
+  // Fetch LLM status independently to handle timing issues
+  useEffect(() => {
+    const api = getApiInstance();
+    api.get(url_for('llm.status'))
+      .then((res) => {
+        if (res.data?.success && res.data?.data?.enabled) {
+          setLlmEnabled(true);
+        }
+      })
+      .catch(() => {
+        // LLM not available - this is fine
+      });
+  }, []);
 
   let ctx = React.useRef({});
   let planData = React.useMemo(()=>{
@@ -509,9 +572,10 @@ export default function Explain({plans=[],
           scrollButtons="auto"
           action={(ref)=>ref?.updateIndicator()}
         >
-          <Tab label="Graphical" />
-          <Tab label="Analysis" />
-          <Tab label="Statistics" />
+          <Tab label={gettext('Graphical')} />
+          <Tab label={gettext('Analysis')} />
+          <Tab label={gettext('Statistics')} />
+          {llmEnabled && <Tab label={gettext('AI Insights')} />}
         </Tabs>
       </Box>
       <TabPanel value={tabValue} index={0} classNameRoot='Explain-tabPanel'>
@@ -523,6 +587,17 @@ export default function Explain({plans=[],
       <TabPanel value={tabValue} index={2} classNameRoot='Explain-tabPanel'>
         <ExplainStatistics explainTable={ctx.current.explainTable} />
       </TabPanel>
+      {llmEnabled && (
+        <TabPanel value={tabValue} index={3} classNameRoot='Explain-tabPanel'>
+          <AIInsights
+            plans={plans}
+            sql={sql}
+            transId={transId}
+            isActive={tabValue === 3}
+            onInsertSQL={onInsertSQL}
+          />
+        </TabPanel>
+      )}
     </StyledBox>
   );
 }
@@ -530,4 +605,8 @@ export default function Explain({plans=[],
 Explain.propTypes = {
   plans: PropTypes.array.isRequired,
   emptyMessage: PropTypes.string,
+  llmEnabled: PropTypes.bool,
+  sql: PropTypes.string,
+  transId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  onInsertSQL: PropTypes.func,
 };

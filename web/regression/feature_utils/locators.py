@@ -1,7 +1,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -115,6 +115,8 @@ class NavMenuLocators:
 class PreferencesLocaltors:
     show_system_objects_pref_label_xpath = \
         "//label[contains(text(), 'Show system objects?')]"
+
+    tree_container_xpath = "//*[@id='treeContainer']"
 
     specified_preference_tree_node_xpath = \
         ("//*[@id='treeContainer']//div[contains(@class,'PgTree-nodeLabel')]"

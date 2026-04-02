@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -229,6 +229,9 @@ function startDesktopMode() {
   process.env.PGADMIN_INT_KEY = UUID;
   process.env.PGADMIN_SERVER_MODE = 'OFF';
 
+  // Prevent Python from writing .pyc files to the signed bundle
+  process.env.PYTHONDONTWRITEBYTECODE = '1';
+
   // Start Page URL
   baseUrl = `http://127.0.0.1:${serverPort}`;
   startPageUrl = `${baseUrl}/?key=${UUID}`;
@@ -369,7 +372,7 @@ function launchPgAdminWindow() {
 
   setupMenu(pgAdminMainScreen, configStore, menuCallbacks);
   
-  setupDownloader()
+  setupDownloader();
   
   pgAdminMainScreen.loadURL(startPageUrl);
 
@@ -443,14 +446,14 @@ function notifyUpdateInstalled() {
     try {
       // Notify renderer
       if (pgAdminMainScreen) {
-        misc.writeServerLog('[Auto-Updater]: Update installed successfully...');
+        misc.writeServerLog('[Auto-Updater]: Update installed successfully.');
         setTimeout(() => {
           pgAdminMainScreen.webContents.send('notifyAppAutoUpdate', {update_installed: true});
         }, 10000);
       } else {
         // If main screen not ready, wait and send after it's created
-        app.once('browser-window-created', (event, window) => {
-          misc.writeServerLog('[Auto-Updater]: Update installed successfully...');
+        app.once('browser-window-created', (_event, _window) => {
+          misc.writeServerLog('[Auto-Updater]: Update installed successfully.');
           setTimeout(() => {
             pgAdminMainScreen.webContents.send('notifyAppAutoUpdate', {update_installed: true});
           }, 10000);

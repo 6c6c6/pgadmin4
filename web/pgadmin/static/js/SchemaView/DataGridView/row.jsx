@@ -2,12 +2,14 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
-import React, { useContext, useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef } from 'react';
+import Draggable from 'react-draggable';
+import { evalFunc } from 'sources/utils';
 
 import { flexRender } from '@tanstack/react-table';
 
@@ -54,31 +56,34 @@ export function DataGridRow({row, isResizing}) {
   return useMemo(() => (
     !row ? <></> :
       <DataGridRowContext.Provider value={{ rowAccessPath, row }}>
-        <PgReactTableRowContent ref={rowRef}
-          className={classList.join[' ']}
-          data-test='data-table-row' style={{position: 'initial'}}
-          {...attributes}
-        >
-          {
-            row?.getVisibleCells().map((cell) => {
-              const columnDef = cell.column.columnDef;
-              const content = flexRender(
-                columnDef.cell, {
-                  key: columnDef.cell?.type ?? columnDef.id,
-                  row: row,
-                  getValue: cell.getValue,
-                }
-              );
-
-              return (
-                <PgReactTableCell cell={cell} row={row} key={cell.id}>
-                  {content}
-                </PgReactTableCell>
-              );
-            })
-          }
-          <div className='hover-overlay'></div>
-        </PgReactTableRowContent>
+        <Draggable nodeRef={rowRef} disabled>
+          <PgReactTableRowContent ref={rowRef}
+            className={classList.join[' ']}
+            data-test='data-table-row' style={{position: 'initial'}}
+            {...attributes}
+          >
+            {
+              row?.getVisibleCells().map((cell) => {
+                const columnDef = cell.column.columnDef;
+                const content = flexRender(
+                  columnDef.cell, {
+                    key: columnDef.cell?.type ?? columnDef.id,
+                    row: row,
+                    getValue: cell.getValue,
+                  }
+                );
+                let cellObj = evalFunc(null, columnDef?.field?.cell, row.original);
+                return (
+                  <PgReactTableCell cell={cell} row={row} key={cell.id}
+                    disableTooltip={cellObj?.cell === 'password'}>
+                    {content}
+                  </PgReactTableCell>
+                );
+              })
+            }
+            <div className='hover-overlay'></div>
+          </PgReactTableRowContent>
+        </Draggable>
         {
           expandedRowContents.length ?
             <PgReactTableRowExpandContent

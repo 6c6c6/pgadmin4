@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -200,6 +200,13 @@ describe('IndexSchema', () => {
     expect(getFieldDepChange(indexSchemaObj, 'description')(state)).toEqual({
       comment: '',
     });
+  });
+
+  it('dependsonextensions field exists', ()=>{
+    let field = _.find(indexSchemaObj.fields, (f)=>f.id=='dependsonextensions');
+    expect(field).toBeTruthy();
+    expect(field.type).toBe('select');
+    expect(field.controlProps.multiple).toBe(true);
   });
 
   it('columns formatter', () => {

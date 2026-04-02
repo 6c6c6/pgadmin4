@@ -2,11 +2,11 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
-import React, { useEffect, useMemo, useState, Fragment } from 'react';
+import { useEffect, useMemo, useState, Fragment } from 'react';
 import { styled } from '@mui/material/styles';
 import gettext from 'sources/gettext';
 import PropTypes from 'prop-types';
@@ -868,7 +868,7 @@ function Dashboard({
           })
             .then((res) => {
               if (res?.data?.['logs_disabled']) {
-                setSsMsg(gettext('Please enable the logging to view the server logs or check the log file is in place or not.'));
+                setSsMsg(gettext('Please enable logging to view the server logs, or check if the log file is in place.'));
               } else {
                 setDashData(parseData(res.data));
               }
@@ -1064,7 +1064,7 @@ function Dashboard({
                 {!_.isUndefined(preferences) && preferences.show_activity && (
                   <Fragment>
                     <CustomRefresh refresh={refresh} setRefresh={setRefresh}/>
-                    <SectionContainer title={gettext('Sessions')}>
+                    <SectionContainer title={gettext('Sessions')} resizable={true}>
                       <PgTable
                         caveTable={false}
                         tableNoBorder={false}
@@ -1074,7 +1074,7 @@ function Dashboard({
                         schema={activeQSchemaObj}
                       ></PgTable>
                     </SectionContainer>
-                    <SectionContainer title={gettext('Locks')}>
+                    <SectionContainer title={gettext('Locks')} resizable={true}>
                       <PgTable
                         caveTable={false}
                         tableNoBorder={false}
@@ -1082,7 +1082,7 @@ function Dashboard({
                         data={(dashData?.[0]?.['locks']) || []}
                       ></PgTable>
                     </SectionContainer>
-                    <SectionContainer title={gettext('Prepared Transactions')}>
+                    <SectionContainer title={gettext('Prepared Transactions')} resizable={true}>
                       <PgTable
                         caveTable={false}
                         tableNoBorder={false}

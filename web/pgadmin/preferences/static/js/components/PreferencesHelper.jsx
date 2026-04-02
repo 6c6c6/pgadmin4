@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -11,7 +11,6 @@ import gettext from 'sources/gettext';
 import { styled } from '@mui/material/styles';
 import _ from 'lodash';
 import url_for from 'sources/url_for';
-import React from 'react';
 import { Box } from '@mui/material';
 import { DefaultButton, PrimaryButton } from '../../../../static/js/components/Buttons';
 import { getBinaryPathSchema } from './binary_path.ui';
@@ -19,7 +18,17 @@ import { getBrowser } from '../../../../static/js/utils';
 import SaveSharpIcon from '@mui/icons-material/SaveSharp';
 import CloseIcon from '@mui/icons-material/CloseRounded';
 import HTMLReactParser from 'html-react-parser/lib/index';
+import getApiInstance from '../../../../static/js/api_instance';
 
+// Cache for dynamically loaded options to avoid repeated API calls
+const optionsCache = {};
+
+// Clear cache for a specific endpoint (used when refresh button updates options)
+export function clearOptionsCache(endpoint) {
+  if (endpoint) {
+    delete optionsCache[endpoint];
+  }
+}
 
 export async function reloadPgAdmin() {
   const { name: browser } = getBrowser();
@@ -33,7 +42,7 @@ export async function reloadPgAdmin() {
 export function getNoteField(node, subNode, nodeData, note = '') {
   // Check and add the note for the element.
   if (subNode.label === gettext('Nodes') && node.label === gettext('Browser')) {
-    note = gettext('This settings is to Show/Hide nodes in the object explorer.');
+    note = gettext('This setting is used to show/hide nodes in the Object Explorer.');
   }
 
   if (note.length > 0) {
@@ -96,11 +105,119 @@ export function prepareSubnodeData(node, subNode, nodeData, preferencesStore) {
       fieldValues[element.id] = element.value;
 
       if (element.name === 'theme') {
+        // Theme has special handling - process before dynamic options
         element.type = 'theme';
         element.options.forEach((opt) => {
           opt.selected = opt.value === element.value;
           opt.preview_src = opt.preview_src && url_for('static', { filename: opt.preview_src });
         });
+      } else if (element.controlProps.optionsRefreshUrl) {
+        // Use select-refresh type when refresh URL is provided
+        element.type = 'select-refresh';
+
+        // Build refreshDeps by looking up IDs for the named dependencies
+        const refreshDepNames = element.controlProps.refreshDepNames || {};
+        const refreshDeps = {};
+        for (const [paramName, prefName] of Object.entries(refreshDepNames)) {
+          // Find the preference with this name in the same subNode
+          const depPref = subNode.preferences.find((p) => p.name === prefName);
+          if (depPref) {
+            refreshDeps[paramName] = depPref.id;
+          }
+        }
+        element.controlProps.refreshDeps = refreshDeps;
+
+        // Register schema-level deps so the SchemaView subscriber
+        // mechanism triggers a re-render of this field when any
+        // dependency field changes (e.g., API URL or API key file).
+        const depIds = Object.values(refreshDeps);
+        if (depIds.length > 0) {
+          element.deps = depIds;
+        }
+
+        // Set up blur-based clearing: when a dep field loses focus
+        // with a changed value, fire an event that SelectRefresh
+        // listens for to clear the model list.
+        const depChangeEmitter = new EventTarget();
+        element.controlProps.depChangeEmitter = depChangeEmitter;
+        for (const prefName of Object.values(refreshDepNames)) {
+          const depPref = subNode.preferences.find((p) => p.name === prefName);
+          if (depPref) {
+            depPref.controlProps = depPref.controlProps || {};
+            let focusValue = '';
+            depPref.controlProps.onFocus = (e) => {
+              focusValue = e.target.value;
+            };
+            depPref.controlProps.onBlur = (e) => {
+              if (e.target.value !== focusValue) {
+                depChangeEmitter.dispatchEvent(new Event('depchange'));
+              }
+            };
+          }
+        }
+
+        // Also set up initial options loading via optionsUrl
+        if (element.controlProps.optionsUrl) {
+          const optionsEndpoint = element.controlProps.optionsUrl;
+          const staticOptions = element.options || [];
+          element.options = () => {
+            // Check cache first to avoid repeated API calls
+            if (optionsCache[optionsEndpoint]) {
+              return Promise.resolve([...optionsCache[optionsEndpoint], ...staticOptions]);
+            }
+            return new Promise((resolve) => {
+              const api = getApiInstance();
+              const optionsUrl = url_for(optionsEndpoint);
+              api.get(optionsUrl)
+                .then((res) => {
+                  if (res.data?.data?.models) {
+                    const dynamicOptions = res.data.data.models;
+                    // Cache the results
+                    optionsCache[optionsEndpoint] = dynamicOptions;
+                    resolve([...dynamicOptions, ...staticOptions]);
+                  } else {
+                    resolve(staticOptions);
+                  }
+                })
+                .catch(() => {
+                  resolve(staticOptions);
+                });
+            });
+          };
+        }
+      } else if (element.controlProps.optionsUrl) {
+        // Support dynamic options loading via optionsUrl (endpoint name)
+        const optionsEndpoint = element.controlProps.optionsUrl;
+        const staticOptions = element.options || [];
+        // Replace options with a function that fetches from the URL
+        element.options = () => {
+          // Check cache first to avoid repeated API calls
+          if (optionsCache[optionsEndpoint]) {
+            return Promise.resolve([...optionsCache[optionsEndpoint], ...staticOptions]);
+          }
+          return new Promise((resolve) => {
+            const api = getApiInstance();
+            // Use url_for to resolve the endpoint to a proper URL
+            const optionsUrl = url_for(optionsEndpoint);
+            api.get(optionsUrl)
+              .then((res) => {
+                if (res.data?.data?.models) {
+                  // Dynamic models loaded successfully
+                  const dynamicOptions = res.data.data.models;
+                  // Cache the results
+                  optionsCache[optionsEndpoint] = dynamicOptions;
+                  resolve([...dynamicOptions, ...staticOptions]);
+                } else {
+                  // No models in response, use static options
+                  resolve(staticOptions);
+                }
+              })
+              .catch(() => {
+                // On error, fall back to static options
+                resolve(staticOptions);
+              });
+          });
+        };
       }
     } else if (type === 'keyboardShortcut') {
       element.type = 'keyboardShortcut';

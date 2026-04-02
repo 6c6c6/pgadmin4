@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -93,7 +93,7 @@ export default class BackupGlobalSchema extends BaseUISchema {
     }, {
       id: 'globals_note',
       label: gettext('Note'),
-      text: gettext('Only objects global to the entire database will be backed up, in PLAIN format'),
+      text: gettext('Only objects global to the entire database will be backed up, in PLAIN format.'),
       type: 'note',
     }];
   }

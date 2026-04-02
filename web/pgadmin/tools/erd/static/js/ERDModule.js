@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -11,7 +11,6 @@ import {getPanelTitle} from 'tools/sqleditor/static/js/sqleditor_title';
 import {getRandomInt} from 'sources/utils';
 import url_for from 'sources/url_for';
 import gettext from 'sources/gettext';
-import React from 'react';
 import ReactDOM from 'react-dom/client';
 import ERDTool from './erd_tool/components/ERDTool';
 import ModalProvider from '../../../../static/js/helpers/ModalProvider';

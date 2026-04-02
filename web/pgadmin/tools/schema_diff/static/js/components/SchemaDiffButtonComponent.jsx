@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -10,7 +10,7 @@ import _ from 'lodash';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 
-import React, { useState, useRef, useContext, useEffect } from 'react';
+import { useState, useRef, useContext, useEffect } from 'react';
 
 import gettext from 'sources/gettext';
 
@@ -64,7 +64,7 @@ const Root = styled('div')(({theme}) => ({
   },
 }));
 
-export function SchemaDiffButtonComponent({ sourceData, targetData, selectedRowIds, onServerSchemaChange, rows, compareParams, filterParams = [FILTER_NAME.DIFFERENT, FILTER_NAME.SOURCE_ONLY, FILTER_NAME.TARGET_ONLY] }) {
+export function SchemaDiffButtonComponent({ sourceData, targetData, selectedRowIds, onServerSchemaChange, rows, compareParams, filterParams, filters }) {
   const filterRef = useRef(null);
   const compareRef = useRef(null);
 
@@ -103,8 +103,13 @@ export function SchemaDiffButtonComponent({ sourceData, targetData, selectedRowI
       schemaDiffCtx?.preferences_schema_diff?.ignore_grants && prefCompareOptions.push(MENUS_COMPARE_CONSTANT.COMPARE_IGNORE_GRANTS);
       setSelectedCompare(prefCompareOptions);
     }
-  }, [schemaDiffCtx.preferences_schema_diff]);
+  }, [schemaDiffCtx.preferences_schema_diff, compareParams]);
 
+  useEffect(() => {
+    if (!_.isUndefined(filters) && !_.isEmpty(filters)) {
+      setSelectedFilters(filters);
+    }
+  }, [filters]);
 
   const selectFilterOption = (option) => {
     let newOptions = [];

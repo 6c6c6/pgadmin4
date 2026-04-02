@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -311,15 +311,19 @@ def filename_with_file_manager_path(_file, create_file=False,
     elif not os.path.isabs(_file):
         _file = os.path.join(document_dir(), _file)
 
-    def short_filepath():
-        short_path = fs_short_path(_file)
+    def short_filepath(file=_file):
+        short_path = fs_short_path(file)
         # fs_short_path() function may return empty path on Windows
         # if directory doesn't exists. In that case we strip the last path
         # component and get the short path.
         if os.name == 'nt' and short_path == '':
-            base_name = os.path.basename(_file)
-            dir_name = os.path.dirname(_file)
-            short_path = fs_short_path(dir_name) + '\\' + base_name
+            base_name = os.path.basename(file)
+            dir_name = os.path.dirname(file)
+            dir_short_path = fs_short_path(dir_name)
+            if dir_short_path == '' and file != "":
+                short_path = os.path.join(short_filepath(dir_name), base_name)
+            else:
+                short_path = os.path.join(dir_short_path, base_name)
         return short_path
 
     if create_file:
@@ -345,7 +349,7 @@ def does_utility_exist(file):
     if Path(config.STORAGE_DIR) == Path(file) or \
             Path(config.STORAGE_DIR) in Path(file).parents:
         error_msg = gettext("Please correct the Binary Path in the "
-                            "Preferences. pgAdmin storage directory can not "
+                            "Preferences. pgAdmin storage directory cannot "
                             "be a utility binary directory.")
 
     if not os.path.exists(file):
@@ -525,6 +529,8 @@ def dump_database_servers(output_file, selected_servers,
                       server.tunnel_authentication)
             add_value(attr_dict, "TunnelIdentityFile",
                       server.tunnel_identity_file)
+            add_value(attr_dict, "TunnelPromptPassword",
+                      server.tunnel_prompt_password)
             add_value(attr_dict, "TunnelKeepAlive",
                       server.tunnel_keep_alive)
             add_value(attr_dict, "KerberosAuthentication",
@@ -772,6 +778,9 @@ def load_database_servers(input_file, selected_servers,
 
             new_server.tunnel_identity_file = \
                 obj.get("TunnelIdentityFile", None)
+
+            new_server.tunnel_prompt_password = \
+                obj.get("TunnelPromptPassword", 0)
 
             new_server.tunnel_keep_alive = \
                 obj.get("TunnelKeepAlive", None)

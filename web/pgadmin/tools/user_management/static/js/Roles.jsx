@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -144,7 +144,7 @@ export default function Roles({roles, updateRoles}) {
     minSize: 50,
   },
   {
-    header: gettext('Decscription'),
+    header: gettext('Description'),
     accessorKey: 'description',
     size: 100,
     minSize: 100,

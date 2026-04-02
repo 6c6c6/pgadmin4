@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -95,7 +95,7 @@ describe('PgaJobStepSchema', ()=>{
     state.jstonerror = null;
     setError.mockClear();
     schemaObj.validate(state, setError);
-    expect(setError).toHaveBeenCalledWith('jstonerror', 'Please select valid on error option.');
+    expect(setError).toHaveBeenCalledWith('jstonerror', 'Please select a valid on error option.');
 
     state.jstonerror = 'f';
     setError.mockClear();

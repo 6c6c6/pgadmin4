@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -690,7 +690,7 @@ export default function FileManager({params, closeModal, onOK, onCancel, sharedS
   const onItemEnter = useCallback(async (row)=>{
     if(row.file_type == 'dir' || row.file_type == 'drive') {
       await openDir(row.Path, selectedSS);
-    } else if(params.dialog_type == 'select_file') {
+    } else if(params.dialog_type == 'select_file' || params.dialog_type == 'open_file') {
       onOkClick();
     }
   }, [finalItems]);
@@ -792,7 +792,7 @@ export default function FileManager({params, closeModal, onOK, onCancel, sharedS
                 onKeyDown={async (e)=>{
                   if(e.code === 'Enter') {
                     e.preventDefault();
-                    await openDir(path);
+                    await openDir(path, selectedSS);
                   }
                 }} value={path} onChange={setPath} readonly={showUploader} />
 

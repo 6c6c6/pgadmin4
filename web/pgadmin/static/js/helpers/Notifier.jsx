@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -38,9 +38,14 @@ const Root = styled('div')(({theme}) => ({
 
 const AUTO_HIDE_DURATION = 3000;  // In milliseconds
 
-export const FinalNotifyContent = React.forwardRef(({children}, ref) => {
+export function FinalNotifyContent(
+  {
+    ref,
+    children
+  }
+) {
   return <SnackbarContent style= {{ justifyContent: 'end', maxWidth: '700px' }} ref={ref}>{children}</SnackbarContent>;
-});
+};
 FinalNotifyContent.displayName = 'FinalNotifyContent';
 FinalNotifyContent.propTypes = {
   children: CustomPropTypes.children,

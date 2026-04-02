@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -129,7 +129,8 @@ export default class MainMenuFactory {
   }
 
   static enableDisableMenus(item) {
-    let itemData = item ? pgAdmin.Browser.tree.itemData(item) : pgAdmin.Browser.tree?.selected();
+    item = item || pgAdmin.Browser.tree?.selected();
+    let itemData = pgAdmin.Browser.tree?.itemData(item);
 
     const checkForItems = (items)=>{
       items.forEach((mitem) => {

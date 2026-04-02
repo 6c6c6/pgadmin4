@@ -2,12 +2,12 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import SchemaView from '../../../../static/js/SchemaView';
 import BaseUISchema from '../../../../static/js/SchemaView/base_schema.ui';
 import gettext from 'sources/gettext';
@@ -47,7 +47,7 @@ export default function RoleDialog({role, onClose}) {
       try {
         api.post(url_for('user_management.role_save'), changeData)
           .then(()=>{
-            pgAdmin.Browser.notifier.success(gettext('Role Saved Successfully'));
+            pgAdmin.Browser.notifier.success(gettext('Role saved successfully.'));
             resolve();
             onClose(null, true);
           })

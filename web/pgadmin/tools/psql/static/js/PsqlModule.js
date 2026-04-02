@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -27,7 +27,6 @@ import ModalProvider from '../../../../static/js/helpers/ModalProvider';
 import * as csrfToken from 'sources/csrf';
 import { ApplicationStateProvider } from '../../../../settings/static/ApplicationStateProvider';
 import ToolErrorView from '../../../../static/js/ToolErrorView';
-import React from 'react';
 import ReactDOM from 'react-dom/client';
 
 
@@ -92,7 +91,7 @@ export default class Psql {
       label: gettext('PSQL Tool'),
       data:{
         applies: 'tools',
-        data_disabled: gettext('Please select a database from the object explorer to access Pql Tool.'),
+        data_disabled: gettext('Please select a database from the object explorer to access the PSQL Tool.'),
       },
       permission: AllPermissionTypes.TOOLS_PSQL_TOOL,
     }];

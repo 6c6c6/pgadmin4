@@ -4,7 +4,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 # config.py - Core application configuration settings
@@ -754,6 +754,9 @@ LDAP_CA_CERT_FILE = ''
 LDAP_CERT_FILE = ''
 LDAP_KEY_FILE = ''
 
+# TLS/SSL certificate Validation (True/False),
+# Make it false if certificate validation is not required.
+LDAP_CERT_VALIDATE = True
 ##########################################################################
 
 # Some flaky LDAP servers returns malformed schema. If True, no exception
@@ -966,6 +969,86 @@ MAX_SERVER_TAGS_ALLOWED = 5
 ##############################################################################
 
 ON_DEMAND_LOG_COUNT = 10000
+
+##########################################################################
+# AI/LLM Settings
+##########################################################################
+
+# Master switch to enable/disable LLM features entirely.
+# When False, all AI/LLM features are disabled and cannot be enabled
+# by users through preferences. When True, users can configure their
+# preferred LLM provider in preferences.
+LLM_ENABLED = True
+
+# Default LLM Provider
+# Specifies which LLM provider to use by default when LLM_ENABLED is True.
+# Users can override this in their preferences.
+# Valid values: 'anthropic', 'openai', 'ollama', 'docker', or '' (disabled)
+DEFAULT_LLM_PROVIDER = ''
+
+# Anthropic Configuration
+# URL for the Anthropic API endpoint. Leave empty to use the default
+# (https://api.anthropic.com/v1). Set a custom URL to use an
+# Anthropic-compatible API provider.
+ANTHROPIC_API_URL = ''
+
+# Path to a file containing the Anthropic API key. The file should contain
+# only the API key with no additional whitespace or formatting.
+# Default: ~/.anthropic-api-key
+# Note: The API key may be optional when using a custom API URL with a
+# provider that does not require authentication.
+ANTHROPIC_API_KEY_FILE = '~/.anthropic-api-key'
+
+# The Anthropic model to use for AI features.
+# Examples: claude-sonnet-4-20250514, claude-3-5-haiku-20241022
+ANTHROPIC_API_MODEL = ''
+
+# OpenAI Configuration
+# URL for the OpenAI API endpoint. Leave empty to use the default
+# (https://api.openai.com/v1). Set a custom URL to use any
+# OpenAI-compatible API provider (e.g., LiteLLM, LM Studio, EXO).
+# Include the /v1 path prefix if required by your provider
+# (e.g., http://localhost:1234/v1).
+OPENAI_API_URL = ''
+
+# Path to a file containing the OpenAI API key. The file should contain
+# only the API key with no additional whitespace or formatting.
+# Default: ~/.openai-api-key
+# Note: The API key may be optional when using a custom API URL with a
+# provider that does not require authentication.
+OPENAI_API_KEY_FILE = '~/.openai-api-key'
+
+# The OpenAI model to use for AI features.
+# Examples: gpt-4o, gpt-4o-mini, gpt-4-turbo
+OPENAI_API_MODEL = ''
+
+# Ollama Configuration
+# URL for the Ollama API endpoint. Leave empty to disable Ollama.
+# Typical value: http://localhost:11434
+OLLAMA_API_URL = ''
+
+# The Ollama model to use for AI features.
+# Examples: llama3.2, codellama, mistral
+OLLAMA_API_MODEL = ''
+
+# Docker Model Runner Configuration
+# Docker Desktop 4.40+ includes a built-in model runner with an
+# OpenAI-compatible API. No API key is required.
+# URL for the Docker Model Runner API endpoint. Leave empty to disable.
+# Typical value: http://localhost:12434
+# Tip: You can also use the OpenAI provider with a custom API URL for any
+# OpenAI-compatible endpoint, including Docker Model Runner.
+DOCKER_API_URL = ''
+
+# The Docker Model Runner model to use for AI features.
+# Examples: ai/qwen3-coder, ai/llama3.2
+DOCKER_API_MODEL = ''
+
+# Maximum Tool Iterations
+# The maximum number of tool call iterations allowed during an AI conversation.
+# This prevents runaway conversations that could consume excessive resources.
+# Users can override this in their preferences.
+MAX_LLM_TOOL_ITERATIONS = 20
 
 #############################################################################
 # Patch the default config with custom config and other manipulations

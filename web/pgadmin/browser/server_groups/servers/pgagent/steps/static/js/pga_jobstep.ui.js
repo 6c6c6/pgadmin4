@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -220,7 +220,7 @@ export default class PgaJobStepSchema extends BaseUISchema {
     }
 
     if (isEmptyString(state.jstonerror)) {
-      setError('jstonerror', gettext('Please select valid on error option.'));
+      setError('jstonerror', gettext('Please select a valid on error option.'));
       return true;
     } else {
       setError('jstonerror', null);

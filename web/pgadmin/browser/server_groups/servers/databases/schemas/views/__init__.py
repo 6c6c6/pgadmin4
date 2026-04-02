@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -1957,6 +1957,15 @@ class MViewNode(ViewNode, VacuumSettings):
         if 'schema' not in data:
             data['schema'] = res['schema']
 
+        if self.node_type == 'mview' and (
+            old_data.get('dependsonextensions') is None or
+            data.get('dependsonextensions') is None
+        ):
+            old_data['dependsonextensions'] = \
+                old_data.get('dependsonextensions') or []
+            data['dependsonextensions'] = \
+                data.get('dependsonextensions') or []
+
         # merge vacuum lists into one
         data['vacuum_data'] = {}
         data['vacuum_data']['changed'] = []
@@ -2025,6 +2034,12 @@ class MViewNode(ViewNode, VacuumSettings):
 
         if data.get('toast_autovacuum', False):
             data['vacuum_data'] += vacuum_toast
+
+        if self.node_type == 'mview' and (
+            data.get('dependsonextensions') is None
+        ):
+            data['dependsonextensions'] = \
+                data.get('dependsonextensions') or []
 
         # Privileges
         for aclcol in self.allowed_acls:
@@ -2109,6 +2124,7 @@ class MViewNode(ViewNode, VacuumSettings):
         sql_data += self.get_rule_sql(vid, display_comments)
         sql_data += self.get_trigger_sql(vid, display_comments)
         sql_data += self.get_index_sql(did, vid, display_comments)
+        sql_data += self.get_columns_sql(did, vid)
         sql_data = sql_data.strip('\n')
 
         if not json_resp:
@@ -2253,6 +2269,7 @@ class MViewNode(ViewNode, VacuumSettings):
 
         # merging formated result with main result again
         result.update(frmtd_reslt)
+        self.view_schema = result.get('schema')
 
         result['vacuum_table'] = self.parse_vacuum_data(
             self.conn, result, 'table')

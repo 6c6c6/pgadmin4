@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -111,6 +111,9 @@ export class FileTreeItem extends React.Component<IItemRendererXProps & IItemRen
           }
           <span className='file-name'>
             { _.unescape(this.props.item.getMetadata('data')._label)}
+          </span>
+          <span className="text-muted" style={{fontSize: '0.9em', whiteSpace: 'nowrap'}}>
+            {_.unescape(this.props.item.getMetadata('data').info_label)}
           </span>
           <span className='children-count'>{itemChildren}</span>
           {tags.map((tag)=>(

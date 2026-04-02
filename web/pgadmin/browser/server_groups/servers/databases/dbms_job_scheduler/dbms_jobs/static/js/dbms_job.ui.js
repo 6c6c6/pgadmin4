@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -172,7 +172,7 @@ export default class DBMSJobSchema extends BaseUISchema {
         end_time_js = moment(end_time_js[0] + ' ' + end_time_js[1]);
 
         if(end_time_js.isBefore(start_time_js)) {
-          setError('jsscend', gettext('Start time must be less than end time'));
+          setError('jsscend', gettext('Start time must be earlier than end time.'));
           return true;
         } else {
           setError('jsscend', null);

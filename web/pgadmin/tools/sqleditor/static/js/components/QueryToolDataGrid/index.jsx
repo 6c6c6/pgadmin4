@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -395,7 +395,7 @@ export default function QueryToolDataGrid({columns, rows, totalRowCount, dataCha
         newSelectedCols.add(i);
       }
     }
-    
+
     props.onSelectedRowsChange(new Set());
     setLastSelectedColumn(columnIdx);
     onSelectedColumnsChange(newSelectedCols);
@@ -459,8 +459,6 @@ export default function QueryToolDataGrid({columns, rows, totalRowCount, dataCha
         rowHeight={25}
         mincolumnWidthBy={50}
         enableCellSelect={true}
-        onCopy={handleCopy}
-        onMultiCopy={handleCopy}
         onColumnResize={handleColumnResize}
         renderers={{
           renderRow: renderCustomRow,
@@ -482,9 +480,9 @@ export default function QueryToolDataGrid({columns, rows, totalRowCount, dataCha
 
           // This is needed to prevent Codemirror from triggering copy.
           if(mode == 'SELECT' && (e.ctrlKey || e.metaKey) && e.key !== 'Control' && e.keyCode == 67) {
-            // taken care by handleCopy.
             e.preventDefault();
             e.stopPropagation();
+            handleCopy();
           }
         }}
         {...props}

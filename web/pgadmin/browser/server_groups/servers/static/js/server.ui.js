@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -54,7 +54,7 @@ export function getConnectionParameters() {
     'value': 'passfile', 'label': gettext('Password file'), 'vartype': 'file'
   }, {
     'value': 'channel_binding', 'label': gettext('Channel binding'), 'vartype': 'enum',
-    'enumvals': [gettext('prefer'), gettext('require'), gettext('disable')],
+    'enumvals': ['prefer', 'require', 'disable'],
     'min_server_version': '13'
   }, {
     'value': 'connect_timeout', 'label': gettext('Connection timeout (seconds)'), 'vartype': 'integer'
@@ -82,16 +82,15 @@ export function getConnectionParameters() {
     'max_server_version': '13'
   }, {
     'value': 'replication', 'label': gettext('Replication'), 'vartype': 'enum',
-    'enumvals': [gettext('on'), gettext('off'), gettext('database')],
+    'enumvals': ['on', 'off', 'database'],
     'min_server_version': '11'
   }, {
     'value': 'gssencmode', 'label': gettext('GSS encmode'), 'vartype': 'enum',
-    'enumvals': [gettext('prefer'), gettext('require'), gettext('disable')],
+    'enumvals': ['prefer', 'require', 'disable'],
     'min_server_version': '12'
   }, {
     'value': 'sslmode', 'label': gettext('SSL mode'), 'vartype': 'enum',
-    'enumvals': [gettext('allow'), gettext('prefer'), gettext('require'),
-      gettext('disable'), gettext('verify-ca'), gettext('verify-full')]
+    'enumvals': ['allow', 'prefer', 'require', 'disable', 'verify-ca', 'verify-full']
   }, {
     'value': 'sslcompression', 'label': gettext('SSL compression?'), 'vartype': 'bool',
   }, {
@@ -99,7 +98,7 @@ export function getConnectionParameters() {
   }, {
     'value': 'sslkey', 'label': gettext('Client certificate key'), 'vartype': 'file'
   }, {
-    'value': 'sslpassword', 'label': gettext('SSL password'), 'vartype': 'string',
+    'value': 'sslpassword', 'label': gettext('SSL password'), 'vartype': 'password',
     'min_server_version': '13'
   }, {
     'value': 'sslrootcert', 'label': gettext('Root certificate'), 'vartype': 'file'
@@ -116,13 +115,11 @@ export function getConnectionParameters() {
   }, {
     'value': 'ssl_min_protocol_version', 'label': gettext('SSL min protocol version'),
     'vartype': 'enum', 'min_server_version': '13',
-    'enumvals': [gettext('TLSv1'), gettext('TLSv1.1'), gettext('TLSv1.2'),
-      gettext('TLSv1.3')]
+    'enumvals': ['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3']
   }, {
     'value': 'ssl_max_protocol_version', 'label': gettext('SSL max protocol version'),
     'vartype': 'enum', 'min_server_version': '13',
-    'enumvals': [gettext('TLSv1'), gettext('TLSv1.1'), gettext('TLSv1.2'),
-      gettext('TLSv1.3')]
+    'enumvals': ['TLSv1', 'TLSv1.1', 'TLSv1.2', 'TLSv1.3']
   }, {
     'value': 'krbsrvname', 'label': gettext('Kerberos service name'), 'vartype': 'string',
   }, {
@@ -130,12 +127,11 @@ export function getConnectionParameters() {
   }, {
     'value': 'target_session_attrs', 'label': gettext('Target session attribute'),
     'vartype': 'enum',
-    'enumvals': [gettext('any'), gettext('read-write'), gettext('read-only'),
-      gettext('primary'), gettext('standby'), gettext('prefer-standby')]
+    'enumvals': ['any', 'read-write', 'read-only', 'primary', 'standby', 'prefer-standby']
   }, {
     'value': 'load_balance_hosts', 'label': gettext('Load balance hosts'),
     'vartype': 'enum', 'min_server_version': '16',
-    'enumvals': [gettext('disable'), gettext('random')]
+    'enumvals': ['disable', 'random']
   }, {
     'value': 'gssdelegation', 'label': gettext('GSS delegation?'), 'vartype': 'bool',
     'min_server_version': '16'
@@ -144,7 +140,7 @@ export function getConnectionParameters() {
     'min_server_version': '16'
   }, {
     'value': 'sslnegotiation', 'label': gettext('SSL negotiation'),
-    'vartype': 'enum', 'enumvals': [gettext('postgres'), gettext('direct')],
+    'vartype': 'enum', 'enumvals': ['postgres', 'direct'],
     'min_server_version': '17'
   }, {
     'value': 'sslkeylogfile', 'label': gettext('SSL Key Logfile'), 'vartype': 'file',
@@ -152,17 +148,11 @@ export function getConnectionParameters() {
   }, {
     'value': 'min_protocol_version', 'label': gettext('Min protocol version'),
     'vartype': 'enum', 'min_server_version': '18',
-    'enumvals': [gettext('3.0'), gettext('3.2'), gettext('latest')]
+    'enumvals': ['3.0', '3.2', 'latest']
   }, {
     'value': 'max_protocol_version', 'label': gettext('Max protocol version'),
     'vartype': 'enum', 'min_server_version': '18',
-    'enumvals': [gettext('3.0'), gettext('3.2'), gettext('latest')]
-  }, {
-    'value': 'scram_client_key', 'label': gettext('Scram client key'), 'vartype': 'string',
-    'min_server_version': '18'
-  }, {
-    'value': 'scram_server_key', 'label': gettext('Scram server key'), 'vartype': 'string',
-    'min_server_version': '18'
+    'enumvals': ['3.0', '3.2', 'latest']
   }, {
     'value': 'oauth_issuer', 'label': gettext('OAuth issuer'), 'vartype': 'string',
     'min_server_version': '18'
@@ -211,6 +201,7 @@ export default class ServerSchema extends BaseUISchema {
       tunnel_port: 22,
       tunnel_username: undefined,
       tunnel_identity_file: undefined,
+      tunnel_prompt_password: false,
       tunnel_password: undefined,
       tunnel_authentication: false,
       tunnel_keep_alive: 0,
@@ -496,7 +487,22 @@ export default class ServerSchema extends BaseUISchema {
           maxLength: null
         },
         readonly: obj.isConnected,
-      }, {
+      },
+      {
+        id: 'tunnel_prompt_password', label: gettext('Prompt for password?'),
+        type: 'switch', group: gettext('SSH Tunnel'), mode: ['properties', 'edit', 'create'],
+        deps: ['tunnel_authentication', 'use_ssh_tunnel'],
+        depChange: (state)=>{
+          if (!state.tunnel_authentication) {
+            return {tunnel_prompt_password: false};
+          }
+        },
+        disabled: function(state) {
+          return !state.tunnel_authentication || !state.use_ssh_tunnel;
+        },
+        helpMessage: gettext('This setting applies only when using an identity file. An identity file may or may not have a password. If set to true the system will prompt for the password.')
+      },
+      {
         id: 'save_tunnel_password', label: gettext('Save password?'),
         type: 'switch', group: gettext('SSH Tunnel'), mode: ['create'],
         deps: ['connect_now', 'use_ssh_tunnel'],
@@ -559,7 +565,7 @@ export default class ServerSchema extends BaseUISchema {
         group: gettext('Advanced'), controlProps: {maxLength: null},
         mode: ['properties', 'edit', 'create'],
         disabled: pgAdmin.server_mode == 'True' && pgAdmin.enable_server_passexec_cmd == 'False',
-        helpMessage: gettext('The server hostname, port, and username can be passed as variables by using the placeholders %HOST%, %PORT%, and %USERNAME%, which will be replaced with the corresponding server connection information.')
+        helpMessage: gettext('The server hostname, port, and username can be passed as variables by using the placeholders %HOSTNAME%, %PORT%, and %USERNAME%, which will be replaced with the corresponding server connection information.')
       },
       {
         id: 'passexec_expiration', label: gettext('Password exec expiration (seconds)'), type: 'int',

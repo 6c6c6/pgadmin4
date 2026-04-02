@@ -2,12 +2,12 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import ReactDOM from 'react-dom/client';
 import { usePgAdmin } from './PgAdminProvider';
 import { BROWSER_PANELS } from '../../browser/static/js/constants';
@@ -27,7 +27,7 @@ function ToolForm({actionUrl, params}) {
   return (
     <form ref={formRef} id="tool-form" action={actionUrl} method="post" hidden>
       {Object.keys(params).map((k)=>{
-        return k ? <input key={k} name={k} defaultValue={params[k]} /> : <></>;
+        return k ? <textarea key={k} name={k} defaultValue={params[k]} /> : <></>;
       })}
     </form>
   );

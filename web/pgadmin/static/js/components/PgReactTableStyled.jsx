@@ -2,12 +2,12 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
-import React, { forwardRef, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
@@ -161,7 +161,16 @@ const StyledDiv = styled('div')(({theme})=>({
   }
 }));
 
-export const PgReactTableCell = forwardRef(({row, cell, children, className}, ref)=>{
+export function PgReactTableCell(
+  {
+    ref,
+    row,
+    cell,
+    children,
+    className,
+    disableTooltip
+  }
+) {
   let classNames = ['pgrd-row-cell'];
   if (typeof (cell.column.id) == 'string' && cell.column.id.startsWith('btn-')) {
     classNames.push('btn-cell');
@@ -191,11 +200,13 @@ export const PgReactTableCell = forwardRef(({row, cell, children, className}, re
       ...(cell.column.columnDef.maxSize ? { maxWidth: `${cell.column.columnDef.maxSize}px` } : {})
     }}
     className={classNames.join(' ')}
-    title={typeof(cell.getValue()) === 'object' ? '' : String(cell.getValue() ?? '')}>
+    title={
+      disableTooltip ? '' : typeof(cell.getValue()) === 'object' ? '' : String(cell.getValue() ?? '')
+    }>
       <div className='pgrd-row-cell-content'>{children}</div>
     </div>
   );
-});
+};
 
 PgReactTableCell.displayName = 'PgReactTableCell';
 PgReactTableCell.propTypes = {
@@ -203,28 +214,43 @@ PgReactTableCell.propTypes = {
   cell: PropTypes.object,
   children: CustomPropTypes.children,
   className: PropTypes.any,
+  disableTooltip: PropTypes.bool,
 };
 
-export const PgReactTableRow = forwardRef(({ children, className, ...props }, ref)=>{
+export function PgReactTableRow (
+  {
+    ref,
+    children,
+    className,
+    ...props
+  }
+) {
   return (
     <div className={['pgrt-row', className].join(' ')} ref={ref} {...props}>
       {children}
     </div>
   );
-});
+};
 PgReactTableRow.displayName = 'PgReactTableRow';
 PgReactTableRow.propTypes = {
   children: CustomPropTypes.children,
   className: PropTypes.any,
 };
 
-export const PgReactTableRowContent = forwardRef(({children, className, ...props}, ref)=>{
+export function PgReactTableRowContent(
+  {
+    ref,
+    children,
+    className,
+    ...props
+  }
+) {
   return (
     <div className={['pgrt-row-content', className].join(' ')} ref={ref} {...props}>
       {children}
     </div>
   );
-});
+};
 PgReactTableRowContent.displayName = 'PgReactTableRowContent';
 PgReactTableRowContent.propTypes = {
   children: CustomPropTypes.children,
@@ -306,7 +332,17 @@ PgReactTableBody.propTypes = {
   children: CustomPropTypes.children,
 };
 
-export const PgReactTable = forwardRef(({children, table, rootClassName, tableClassName, onScrollFunc, ...props}, ref)=>{
+export function PgReactTable(
+  {
+    ref,
+    children,
+    table,
+    rootClassName,
+    tableClassName,
+    onScrollFunc,
+    ...props
+  }
+) {
   const columns = table.getAllColumns();
 
   useEffect(()=>{
@@ -339,7 +375,7 @@ export const PgReactTable = forwardRef(({children, table, rootClassName, tableCl
       </div>
     </StyledDiv>
   );
-});
+};
 PgReactTable.displayName = 'PgReactTable';
 PgReactTable.propTypes = {
   table: PropTypes.object,

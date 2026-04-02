@@ -2,13 +2,13 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
 import { Box, ToggleButtonGroup } from '@mui/material';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { InputText, ToggleCheckButton } from './FormComponents';
 import PropTypes from 'prop-types';
 import { isMac } from '../keyboard_shortcuts';

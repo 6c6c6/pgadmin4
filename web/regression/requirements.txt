@@ -22,13 +22,12 @@
 # relevant packages.
 ###########################################################
 extras==1.0.0
-fixtures==4.2.6
+fixtures==4.3.1
 linecache2==1.0.0
-pbr==7.0.1
+pbr==7.0.3
 pycodestyle>=2.5.0
 python-mimeparse==2.0.0
-# Do not upgrade selenium until latest version supports urllib3 2.5.*
-selenium==4.32.0
+selenium==4.41.0
 testscenarios==0.5.0
-testtools==2.7.2
+testtools==2.8.7
 traceback2==1.4.0

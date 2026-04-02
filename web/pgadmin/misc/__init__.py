@@ -2,13 +2,14 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
 
 """A blueprint module providing utility functions for the application."""
 
+import certifi
 from pgadmin.utils import driver
 from flask import request, current_app
 from flask_babel import gettext
@@ -34,6 +35,7 @@ import ssl
 from urllib.request import urlopen
 from urllib.parse import unquote
 from pgadmin.settings import get_setting, store_setting
+import html
 
 MODULE_NAME = 'misc'
 
@@ -163,6 +165,18 @@ class MiscModule(PgAdminModule):
                     'allowing you to choose the download location'
                 )
             )
+
+        self.preference.register(
+            'file_downloads', 'enable_binary_data_download',
+            gettext("Enable binary data download?"),
+            'boolean', False,
+            category_label=PREF_LABEL_FILE_DOWNLOADS,
+            help_str=gettext(
+                'If set to True, binary data can be downloaded '
+                'from the result grid. The default is False to '
+                'prevent excessive memory usage on the server.'
+            )
+        )
 
     def get_exposed_url_endpoints(self):
         """
@@ -370,10 +384,16 @@ def upgrade_check():
             # Do not wait for more than 5 seconds.
             # It stuck on rendering the browser.html, while working in the
             # broken network.
-            if os.path.exists(config.CA_FILE) and sys.version_info >= (
+            if sys.version_info >= (
                     3, 13):
                 # Use SSL context for Python 3.13+
-                context = ssl.create_default_context(cafile=config.CA_FILE)
+                if os.path.exists(config.CA_FILE):
+                    context = ssl.create_default_context(cafile=config.CA_FILE)
+                else:
+                    context = ssl.create_default_context(
+                        cafile=certifi.where()
+                    )
+
                 response = urlopen(url, data=data, timeout=5,
                                    context=context)
             elif os.path.exists(config.CA_FILE):
@@ -381,7 +401,7 @@ def upgrade_check():
                 response = urlopen(url, data=data, timeout=5,
                                    cafile=config.CA_FILE)
             else:
-                response = urlopen(url, data, 5)
+                response = urlopen(url, data, 5, cafile=certifi.where())
             current_app.logger.debug(
                 'Version check HTTP response code: %d' % response.getcode()
             )
@@ -389,10 +409,11 @@ def upgrade_check():
             if response.getcode() == 200:
                 data = json.loads(response.read().decode('utf-8'))
                 current_app.logger.debug('Response data: %s' % data)
-        except Exception:
-            current_app.logger.exception(
-                'Exception when checking for update')
-            return internal_server_error('Failed to check for update')
+        except Exception as e:
+            current_app.logger.exception(e)
+            # Escaping the error message to prevent HTML execution in UI
+            escaped_error = html.escape(str(e))
+            return internal_server_error(errormsg=escaped_error)
 
         if data and config.UPGRADE_CHECK_KEY and \
                 config.UPGRADE_CHECK_KEY in data:

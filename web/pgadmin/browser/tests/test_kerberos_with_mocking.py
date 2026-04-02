@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -57,7 +57,7 @@ class KerberosLoginMockTestCase(BaseTestGenerator):
         except ImportError as e:
             self.skipTest("Import Error: GSSAPI module couldn't be loaded. " +
                           str(e))
-        except OSError:
+        except OSError as e:
             self.skipTest("OS Error: GSSAPI module couldn't be loaded. " +
                           str(e))
 

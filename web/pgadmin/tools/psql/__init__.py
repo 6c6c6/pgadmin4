@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -431,8 +431,8 @@ def enter_key_press(data):
         sio.emit('pty-output',
                  {
                      'result': gettext(
-                         'Connection terminated, To create new '
-                         'connection please open another psql'
+                         'Connection terminated. To create a new '
+                         'connection, please open another psql'
                          ' tool.'),
                      'error': True},
                  namespace='/pty', room=request.sid)

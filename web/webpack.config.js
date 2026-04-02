@@ -2,12 +2,11 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
-/* eslint-env node */
 // Import file, libraries and plugins
 const path = require('path');
 const webpack = require('webpack');
@@ -50,7 +49,7 @@ const providePlugin = new webpack.ProvidePlugin({
   'moment': 'moment',
   'window.moment':'moment',
   process: 'process/browser',
-  Buffer: ['buffer', 'Buffer']
+  Buffer: ['buffer', 'Buffer'],
 });
 
 // Helps in debugging each single file, it extracts the module files
@@ -131,22 +130,19 @@ module.exports = [{
         'webfonts-loader',
       ],
     },{
-      test: /\.jsx?$/,
-      exclude: [/node_modules/, /vendor/],
-      use: {
-        loader: 'babel-loader',
-      },
-    },{
       test: /\.m?js$/,
       resolve: {
         fullySpecified: false
       },
     },{
-      test: /\.tsx?$|\.ts?$/,
+      test: /\.tsx?$|\.ts?$|\.jsx?$/,
+      exclude: [/node_modules/, /vendor/],
       use: {
         loader: 'babel-loader',
         options: {
-          presets: [['@babel/preset-env', {'modules': 'commonjs', 'useBuiltIns': 'usage', 'corejs': 3}], '@babel/preset-react', '@babel/preset-typescript'],
+          presets: [['@babel/preset-env', {'modules': 'commonjs', 'useBuiltIns': 'usage', 'corejs': 3}], ['@babel/preset-react', {
+            'runtime': 'automatic'
+          }], '@babel/preset-typescript'],
           plugins: ['@babel/plugin-proposal-class-properties', '@babel/proposal-object-rest-spread'],
         },
       },
@@ -263,6 +259,7 @@ module.exports = [{
             'pure|pgadmin.tools.psql',
             'pure|pgadmin.tools.sqleditor',
             'pure|pgadmin.misc.cloud',
+            'pure|pgadmin.browser.ai_tools',
           ],
         },
       },

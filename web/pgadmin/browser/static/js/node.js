@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -10,7 +10,6 @@
 import _ from 'lodash';
 import getApiInstance from '../../../static/js/api_instance';
 import { AllPermissionTypes, BROWSER_PANELS } from './constants';
-import React from 'react';
 import ObjectNodeProperties from '../../../misc/properties/ObjectNodeProperties';
 import ErrorBoundary from '../../../static/js/helpers/ErrorBoundary';
 import toPx from '../../../static/js/to_px';
@@ -99,6 +98,14 @@ define('pgadmin.browser.node', [
       // This function serves the purpose of facilitating modifications
       // during the copying process of any node.
       return d;
+    },
+    getNodeInfoLabel: function(data) {
+      // Adds an extra informational label appended to the node label.
+      // Override this function to return a string to display, or null for no extra label.
+      if(data.info_label) 
+        return data.info_label;
+      else
+        return null;
     },
     hasId: true,
     ///////

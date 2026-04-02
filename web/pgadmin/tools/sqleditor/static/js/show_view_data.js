@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -62,7 +62,7 @@ export default class DataFilterSchema extends BaseUISchema {
     let errmsg = null;
 
     if (isEmptyString(state.filter_sql)) {
-      errmsg = gettext('Data filter can not be empty.');
+      errmsg = gettext('Data filter cannot be empty.');
       setError('filter_sql', errmsg);
       return true;
     } else {

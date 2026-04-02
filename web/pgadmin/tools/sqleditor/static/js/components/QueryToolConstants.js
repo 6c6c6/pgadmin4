@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -30,6 +30,7 @@ export const QUERY_TOOL_EVENTS = {
   TRIGGER_SELECT_ALL: 'TRIGGER_SELECT_ALL',
   TRIGGER_SAVE_QUERY_TOOL_DATA: 'TRIGGER_SAVE_QUERY_TOOL_DATA',
   TRIGGER_GET_QUERY_CONTENT: 'TRIGGER_GET_QUERY_CONTENT',
+  TRIGGER_SAVE_BINARY_DATA: 'TRIGGER_SAVE_BINARY_DATA',
 
   COPY_DATA: 'COPY_DATA',
   SET_LIMIT_VALUE: 'SET_LIMIT_VALUE',
@@ -71,6 +72,8 @@ export const QUERY_TOOL_EVENTS = {
   EDITOR_SET_SQL: 'EDITOR_SET_SQL',
   EDITOR_TOGGLE_CASE: 'EDITOR_TOGGLE_CASE',
   COPY_TO_EDITOR: 'COPY_TO_EDITOR',
+
+  NLQ_INSERT_SQL: 'NLQ_INSERT_SQL',
 
   WARN_SAVE_DATA_CLOSE: 'WARN_SAVE_DATA_CLOSE',
   WARN_SAVE_TEXT_CLOSE: 'WARN_SAVE_TEXT_CLOSE',
@@ -115,6 +118,7 @@ export const PANELS = {
   NOTIFICATIONS: 'id-notifications',
   HISTORY: 'id-history',
   GRAPH_VISUALISER: 'id-graph-visualiser',
+  AI_ASSISTANT: 'id-ai-assistant',
 };
 
 export const MAX_QUERY_LENGTH = 1000000;

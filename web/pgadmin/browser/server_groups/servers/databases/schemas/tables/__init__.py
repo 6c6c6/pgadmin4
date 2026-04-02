@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -796,6 +796,20 @@ class TableView(BaseTableView, DataTypeReader, SchemaDiffTableCompare):
                 status, type_cols = self.conn.execute_dict(SQL)
                 if not status:
                     return internal_server_error(errormsg=type_cols)
+
+                # Mark columns as inherited from type (not table)
+                # so the UI allows editing defaults/constraints
+                # Also store original values for comparison later
+                for col in type_cols['rows']:
+                    if 'inheritedfrom' in col:
+                        col['inheritedfromtype'] = col['inheritedfrom']
+                        # Keep inheritedfrom for backward compatibility
+                        # but UI will check inheritedfromtype first
+
+                    # Store original values from the composite type
+                    # This allows backend to detect actual modifications
+                    col['original_defval'] = col.get('defval')
+                    col['original_attnotnull'] = col.get('attnotnull', False)
 
                 res.append({
                     'label': row['typname'],

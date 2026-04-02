@@ -2,12 +2,12 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
 
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 
@@ -383,6 +383,22 @@ export const MappedFormControl = ({
     ...options,
     hasError,
   };
+
+  // Pass current dependency values into controlProps so that
+  // child components (e.g., SelectRefresh) can read the live
+  // unsaved form values for dependent fields.
+  if (depVals && field.controlProps?.refreshDeps) {
+    const refreshDeps = field.controlProps.refreshDeps;
+    const depKeys = Object.keys(refreshDeps);
+    const currentDepValues = {};
+    depKeys.forEach((paramName, idx) => {
+      currentDepValues[paramName] = depVals[idx];
+    });
+    newProps.controlProps = {
+      ...newProps.controlProps,
+      currentDepValues,
+    };
+  }
 
   if (typeof (field.type) === 'function') {
     const typeProps = evalFunc(null, field.type, state);

@@ -2,7 +2,7 @@
 //
 // pgAdmin 4 - PostgreSQL Tools
 //
-// Copyright (C) 2013 - 2025, The pgAdmin Development Team
+// Copyright (C) 2013 - 2026, The pgAdmin Development Team
 // This software is released under the PostgreSQL Licence
 //
 //////////////////////////////////////////////////////////////
@@ -29,6 +29,7 @@ import { Notifications } from './sections/Notifications';
 import MacrosDialog from './dialogs/MacrosDialog';
 import FilterDialog from './dialogs/FilterDialog';
 import { QueryHistory } from './sections/QueryHistory';
+import { NLQChatPanel } from './sections/NLQChatPanel';
 import * as showQueryTool from '../show_query_tool';
 import * as commonUtils from 'sources/utils';
 import * as Kerberos from 'pgadmin.authenticate.kerberos';
@@ -231,8 +232,8 @@ export default function QueryToolComponent({params, pgWindow, pgAdmin, selectedN
               maximizable: true,
               tabs: [
                 LayoutDocker.getPanel({id: PANELS.QUERY, title: gettext('Query'), content: <Query  onTextSelect={(text) => setSelectedText(text)} setQtStatePartial={setQtStatePartial}/>}),
-                LayoutDocker.getPanel({id: PANELS.HISTORY, title: gettext('Query History'), content: <QueryHistory />,
-                  cached: undefined}),
+                ...(pgAdmin.llm_enabled ? [LayoutDocker.getPanel({id: PANELS.AI_ASSISTANT, title: gettext('AI Assistant'), content: <NLQChatPanel />})] : []),
+                LayoutDocker.getPanel({id: PANELS.HISTORY, title: gettext('Query History'), content: <QueryHistory />}),
               ],
             },
             {
@@ -306,6 +307,30 @@ export default function QueryToolComponent({params, pgWindow, pgAdmin, selectedN
   const restoreToolContent = async () =>{
     let toolContent = await getToolContent(qtState.params.trans_id);
     if(toolContent){
+      const connList = toolContent.connectionInfo?.connection_list;
+      if (Array.isArray(connList) && connList.length > 0) {
+        // ensure exactly one is_selected
+        if (!connList.some(c => c.is_selected)) {
+          connList[0].is_selected = true;
+        }
+        // pick selected connection to update params (so UI shows correct selected conn)
+        const sel = connList.find(c => c.is_selected) || connList[0];
+
+        setQtStatePartial(prev => ({
+          ...prev,
+          connection_list: connList,
+          params: {
+            ...prev.params,
+            sid: sel.sid,
+            did: sel.did,
+            user: sel.user,
+            role: sel.role,
+            server_name: sel.server_name,
+            database_name: sel.database_name,
+            title: sel.title,
+          },
+        }));
+      }
       if (toolContent?.modifiedExternally) {
         toolContent = await fmUtilsObj.warnFileReload(toolContent?.fileName, toolContent.data, '');
       }
@@ -417,7 +442,7 @@ export default function QueryToolComponent({params, pgWindow, pgAdmin, selectedN
     eventBus.current.registerListener(QUERY_TOOL_EVENTS.REINIT_QT_CONNECTION, initializeQueryTool);
 
     eventBus.current.registerListener(QUERY_TOOL_EVENTS.FOCUS_PANEL, (qtPanelId)=>{
-      docker.current.focus(qtPanelId);
+      docker.current?.focus(qtPanelId);
     });
 
     eventBus.current.registerListener(QUERY_TOOL_EVENTS.SET_CONNECTION_STATUS, (status)=>{
@@ -439,9 +464,9 @@ export default function QueryToolComponent({params, pgWindow, pgAdmin, selectedN
       if(qtPanelId == currentTabId) {
         setQtStatePartial({is_visible: true});
 
-        if(docker.current.isTabVisible(PANELS.QUERY)) {
+        if(docker.current?.isTabVisible(PANELS.QUERY)) {
           docker.current.focus(PANELS.QUERY);
-        } else if(docker.current.isTabVisible(PANELS.HISTORY)) {
+        } else if(docker.current?.isTabVisible(PANELS.HISTORY)) {
           docker.current.focus(PANELS.HISTORY);
         }
 
@@ -546,7 +571,7 @@ export default function QueryToolComponent({params, pgWindow, pgAdmin, selectedN
       });
     } else if(error.response?.status == 403  && error.response?.data.info == 'ACCESS_DENIED') {
       pgAdmin.Browser.notifier.error(error.response.data.errormsg);
-      
+
     }else if(error?.response?.status == 428) {
       connectServerModal(modal, error.response?.data?.result, async (passwordData)=>{
 
@@ -914,7 +939,7 @@ export default function QueryToolComponent({params, pgWindow, pgAdmin, selectedN
     updateServerCursor: (state) => {
       setQtStatePartial(state);
     },
-  }), [qtState.params, qtState.preferences, containerRef.current, qtState.editor_disabled, qtState.eol,  qtState.current_file, qtState.server_cursor]);
+  }), [qtState.params, qtState.preferences, containerRef.current, qtState.editor_disabled, qtState.eol,  qtState.current_file, qtState.server_cursor, docker.current]);
 
 
   const queryToolConnContextValue = React.useMemo(()=>({

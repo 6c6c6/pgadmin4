@@ -2,7 +2,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL Licence
 #
 ##########################################################################
@@ -17,6 +17,7 @@ from psycopg.types.json import JsonDumper, _JsonDumper, _JsonLoader
 from psycopg._encodings import py_codecs as encodings
 from .encoding import get_encoding, configure_driver_encodings
 from psycopg.types.net import InetLoader
+from psycopg.types.numeric import NumericLoader, IntLoader, FloatLoader
 from psycopg.adapt import Loader
 from ipaddress import ip_address, ip_interface
 from psycopg._encodings import py_codecs as encodings
@@ -168,6 +169,19 @@ def register_string_typecasters(connection):
             connection.adapters.register_loader(typ, TextLoaderpgAdmin)
 
 
+def register_numeric_typecasters(_cursor):
+    # These original loader registration works on cursor level
+
+    _cursor.adapters.register_loader(1700,
+                                     NumericLoader)
+    _cursor.adapters.register_loader(700,
+                                     FloatLoader)
+    _cursor.adapters.register_loader(701,
+                                     FloatLoader)
+    _cursor.adapters.register_loader(20,
+                                     IntLoader)
+
+
 def register_binary_typecasters(connection):
     # The new classes can be registered globally, on a connection, on a cursor
 
@@ -198,6 +212,21 @@ def register_array_to_string_typecasters(connection=None):
                                                 TextLoaderpgAdmin)
 
 
+def register_binary_data_typecasters(cur):
+    # Register type caster to fetch original binary data for bytea type.
+    cur.adapters.register_loader(17,
+                                 ByteaDataLoader)
+
+    cur.adapters.register_loader(1001,
+                                 ByteaDataLoader)
+
+    cur.adapters.register_loader(17,
+                                 ByteaBinaryDataLoader)
+
+    cur.adapters.register_loader(1001,
+                                 ByteaBinaryDataLoader)
+
+
 class InetLoader(InetLoader):
     def load(self, data):
         if isinstance(data, memoryview):
@@ -224,6 +253,24 @@ class ByteaBinaryLoader(Loader):
 
     def load(self, data):
         return 'binary data' if data is not None else None
+
+
+class ByteaDataLoader(Loader):
+    # Loads the actual binary data.
+    def load(self, data):
+        if data is None:
+            return None
+        raw = bytes(data) if isinstance(data, memoryview) else data
+        if isinstance(raw, bytes) and raw.startswith(b'\\x'):
+            return bytes.fromhex(raw[2:].decode())
+        return raw
+
+
+class ByteaBinaryDataLoader(Loader):
+    format = _pq_Format.BINARY
+
+    def load(self, data):
+        return data if data is not None else None
 
 
 class TextLoaderpgAdmin(TextLoader):

@@ -3,7 +3,7 @@
 #
 # pgAdmin 4 - PostgreSQL Tools
 #
-# Copyright (C) 2013 - 2025, The pgAdmin Development Team
+# Copyright (C) 2013 - 2026, The pgAdmin Development Team
 # This software is released under the PostgreSQL License
 #
 ##########################################################################
@@ -630,7 +630,7 @@ class BatchProcess:
             }
 
         # Get the error message based on exit code.
-        if err_completed and self.ecode != 0:
+        if err_completed and self.ecode != 0 and self.ecode is not None:
             err_msg = get_error_msg(self.cmd, self.ecode)
             # This should be the last line as added 'Z' for sorting.
             stderr.append(['Z', err_msg])
@@ -693,8 +693,8 @@ class BatchProcess:
 
                 except ValueError as e:
                     current_app.logger.warning(
-                        _("Status for the background process '{0}' could "
-                          "not be loaded.").format(p.pid)
+                        _("Could not load status for background process "
+                          "'{0}'.").format(p.pid)
                     )
                     current_app.logger.exception(e)
                     return False, False
@@ -902,7 +902,7 @@ class BatchProcess:
             p.process_state = PROCESS_TERMINATED
         except psutil.Error as e:
             current_app.logger.warning(
-                _("Unable to kill the background process '{0}'").format(
+                _("Unable to kill the background process '{0}'.").format(
                     p.utility_pid)
             )
             current_app.logger.exception(e)
